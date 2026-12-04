@@ -385,7 +385,7 @@ def pt():
     return f'<div id="pt" aria-hidden="true"><svg class="plus" viewBox="0 0 64 64">{PLUS_PATH}</svg></div>\n'
 
 def header(rel, current):
-    nav = [("Treatments", "treatments/index.html", "treatments"), ("Laser", "laser/index.html", "laser"), ("Results", "results/index.html", "results"), ("About", "about/index.html", "about"), ("Price List", "price-list.html", "prices"), ("Vouchers", "shop/gift-vouchers.html", "vouchers"), ("Offers", "shop/offers.html", "offers"), ("Blog", "blog/index.html", "blog"), ("Contact", "contact.html", "contact")]
+    nav = [("Treatments", "treatments/index.html", "treatments"), ("Laser", "laser/index.html", "laser"), ("Results", "results/index.html", "results"), ("About", "about/index.html", "about"), ("Price List", "price-list.html", "prices"), ("Vouchers", "shop/gift-vouchers.html", "vouchers"), ("Offers", "shop/offers.html", "offers") if OFFERS_ON else ("Shop", "shop/index.html", "shop"), ("Blog", "blog/index.html", "blog"), ("Contact", "contact.html", "contact")]
     links = "".join(f'<a href="{rel}{h}"{" aria-current=\"page\"" if k == current else ""}>{t}</a>' for t, h, k in nav)
     groups = "".join(f'<div><h4>{g[1]}</h4>' + "".join(f'<a href="{rel}{turl(t)}">{t["title"]}</a>' for t in T if t["group"] == g[0]) + "</div>" for g in GROUPS)
     return bf_bar(rel) + f'''<header class="site-head" id="head">
@@ -407,8 +407,7 @@ def header(rel, current):
       <a href="{rel}results/index.html">Results</a>
       <a href="{rel}about/index.html">About</a>
       <a href="{rel}shop/gift-vouchers.html">Gift Vouchers{"<i>Black Friday</i>" if BLACK_FRIDAY else ""}</a>
-      <a href="{rel}shop/offers.html">Black Friday Offers{"<i>Up to 80% off</i>" if OFFERS_ON else ""}</a>
-      <a href="{rel}shop/index.html">Shop</a>
+{f'      <a href="{rel}shop/offers.html">Black Friday Offers<i>Up to 80% off</i></a>' + chr(10) if OFFERS_ON else ""}      <a href="{rel}shop/index.html">Shop</a>
       <a {BOOK}>Book Now</a>
       <a href="{rel}contact.html">Contact</a>
       <a href="{rel}blog/index.html">Blog</a>
@@ -579,7 +578,7 @@ def home():
   <div class="cue" aria-hidden="true"><i></i>Scroll</div>
 </section>
 
-{live_band(rel)}
+{live_band(rel) if BLACK_FRIDAY else ""}
 <div class="marquee" aria-hidden="true"><div class="track">{marquee}</div></div>
 {bf_band("")}
 
@@ -1159,11 +1158,11 @@ BAG_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.
 ADD_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M12 5v14M5 12h14"/><path class="ck" d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 
 # Black Friday: (voucher value, sale price). Set BLACK_FRIDAY = False and rebuild to take the offer down everywhere.
-BLACK_FRIDAY = True
+BLACK_FRIDAY = False   # Black Friday 2026 ended. Set True (and OFFERS_ON) next November: see BLACK-FRIDAY.md
 # Black Friday treatment offers (Pauline's flyers). Shown on shop/offers.html and bought through the basket.
 # Each offer: (id, flyer image, title, [ (button label, price in euro, was price or 0) ... ], note)
 # Laser courses are 10 sessions: 10 x the per-session price, in whole euros.
-OFFERS_ON = True
+OFFERS_ON = False   # stored for next year: see BLACK-FRIDAY.md
 OFFER_CALL = "All areas treated. Call the clinic on " + "{TEL}" + " for combinations and packages tailor-made for you."
 OFFERS = [
     ("laser-full-face-10", "laser-face", "Laser hair removal: full face, 10 sessions", [("10 sessions", 399, 0)], "€39.99 per session for 10 sessions."),
@@ -1504,7 +1503,7 @@ if __name__ == "__main__":
     write("terms.html", terms()); write("privacy.html", privacy())
     write("api/_catalog.json", catalog())
     for sid, title, groups in PRICES: write(f"prices/{PINFO[sid]['slug']}.html", price_cat_page(sid, title, groups))
-    write("shop/index.html", shop()); write("shop/offers.html", offers_page()); write("shop/gift-vouchers.html", gift_vouchers()); write("shop/january-sale.html", january_sale())
+    write("shop/index.html", shop()); (write("shop/offers.html", offers_page()) if OFFERS_ON else None); write("shop/gift-vouchers.html", gift_vouchers()); write("shop/january-sale.html", january_sale())
     write("book/index.html", book()); write("book/online-consultation.html", consultation())
     write("contact.html", contact())
     write("blog/index.html", blog_index())
