@@ -1248,7 +1248,6 @@ XMAS_OFFERS = [
     ("xmas-party-prep", "xmas/party-prep", "Christmas Party Prep: spray tan, BIAB with French tip or polish & shellac toes", [("", 90, 110)], ""),
     ("xmas-winter-warmer", "xmas/winter-warmer", "The Winter Warmer: hot stone full body massage & Venus face", [("", 179, 205)], ""),
     ("xmas-fresh-face", "xmas/fresh-face", "The Fresh Face Package: Alumier peel & Indian head massage", [("", 145, 190)], ""),
-    ("xmas-snatched", "xmas/snatched", "Snatched for Christmas: Venus Legacy stomach & arms, 6 pack", [("", 150, 222)], "CALL"),
     ("xmas-venus-neck-jowls", "xmas/venus-neck-jowls", "Venus Legacy skin tightening: neck & jowls pack, 30% off", [("", 529, 0)], "CALL"),
     ("xmas-ipl-decollete", "xmas/ipl-decollete", "Stellar M22 IPL: décolleté pack of 5, get the neck free", [("", 699, 0)], ""),
     ("xmas-lycon-advanced", "xmas/lycon-advanced-10", "10% off Lycon advanced waxing: Hollywood, Brazilian & Californian", [], "10% off when you book a Hollywood, Brazilian or Californian with Lycon advanced wax. BOOK"),
