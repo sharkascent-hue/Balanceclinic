@@ -438,7 +438,7 @@ def footer(rel):
   <div class="giant" aria-hidden="true">Balance</div>
 <div class="almlab-credit-row" style="display:flex;justify-content:center;padding:12px 16px 36px"><a class="almlab-credit" href="https://almlabmarketing.com" target="_blank" rel="noopener" aria-label="Website by AlmLab" style="display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.55);font-size:14px;letter-spacing:.04em;line-height:1;text-decoration:none;white-space:nowrap"><span>Website by</span><img src="https://almlabmarketing.com/almlab-credit.png" alt="AlmLab" width="138" height="52" loading="lazy" style="height:52px;width:auto;display:block"></a></div>
 </footer>
-<a class="fab" id="fab" {BOOK}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Book</a>
+{xmas_pop(rel)}<a class="fab" id="fab" {BOOK}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Book</a>
 <div class="bk" id="basket" aria-hidden="true" data-lenis-prevent>
   <div class="scrim" data-basket-close></div>
   <aside class="panel" role="dialog" aria-modal="true" aria-labelledby="bk-title">
@@ -801,6 +801,15 @@ def voucher_special(rel, cls=""):
     v = VOUCHER_SPECIAL
     return (f'<div class="vspecial{(" " + cls) if cls else ""}" data-from="{v["start"]}" data-to="{v["end"]}" hidden><b>{v["label"]}</b><span>{v["long"]}.</span><a {VSTORE}>Buy a voucher {ARROW}</a></div>'
             f'<script>document.querySelectorAll(".vspecial").forEach(function(e){{var n=Date.now();if(n>=Date.parse(e.dataset.from)&&n<Date.parse(e.dataset.to))e.hidden=false;}})</script>')
+
+def xmas_pop(rel):
+    """Small 'Christmas Gift Ideas' reminder that slides up after a few seconds. Closes for the rest of the visit."""
+    if OFFER_SEASON != "christmas": return ""
+    return (f'<aside class="xpop" id="xpop" role="dialog" aria-label="Christmas gift ideas" hidden>'
+            f'<button class="xpop-x" type="button" aria-label="Close">×</button>'
+            f'<span class="xpop-k">🎁 Christmas</span><b>Christmas Gift Ideas</b>'
+            f'<p>Gift vouchers from €25, emailed instantly, plus our Christmas specials from €85.</p>'
+            f'<div class="xpop-ctas"><a class="xpop-go" href="{rel}shop/offers.html">See gift ideas {ARROW}</a><a class="xpop-v" {VSTORE}>Buy a voucher</a></div></aside>\n')
 
 def xmas_gifts(rel):
     """Small 'Christmas gift ideas' strip (home, shop, vouchers) while the Christmas offers are on."""

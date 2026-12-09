@@ -1123,3 +1123,19 @@ a.bf-add,a.vopt{display:flex;align-items:center;justify-content:center;text-alig
 .rv figcaption b{font-family:var(--display);font-weight:400;font-size:21px}
 .rv figcaption span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
 .vspecial a{display:inline-flex;align-items:center;gap:6px}.vspecial a svg{width:14px;height:14px;flex:none}
+
+/* ---------- "Christmas Gift Ideas" reminder pop-up ---------- */
+.xpop{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:110;width:min(340px,calc(100vw - 32px));padding:18px 20px 18px;border-radius:20px;background:#1C3A2A;color:#fff;box-shadow:0 30px 70px -20px rgba(0,0,0,.55);outline:1px solid rgba(255,255,255,.12);transform:translateY(24px);opacity:0;transition:transform .5s var(--ease),opacity .5s}
+.xpop[hidden]{display:none}
+.xpop.show{transform:none;opacity:1}
+.xpop-x{position:absolute;top:8px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.7);font-size:22px;line-height:1;cursor:pointer}
+.xpop-x:hover{background:rgba(255,255,255,.1);color:#fff}
+.xpop-k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime)}
+.xpop b{display:block;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1;margin:4px 0 6px}
+.xpop p{margin:0 0 14px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.78)}
+.xpop-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.xpop-go{display:inline-flex;align-items:center;gap:8px;background:#E0242E;color:#fff;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:11px 16px;border-radius:999px}
+.xpop-go svg{width:14px;height:14px}
+.xpop-v{font-size:13px;color:#fff;border-bottom:1px solid var(--lime)}
+@media (max-width:560px){.xpop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){.xpop{transition:none}}

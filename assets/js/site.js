@@ -311,6 +311,17 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenu(); closeLb(); } });
   var yr = document.getElementById('yr'); if (yr) yr.textContent = new Date().getFullYear();
+  /* Christmas gift ideas reminder: appears after 6 seconds, once per visit, not on the offers or basket pages */
+  (function () {
+    var pop = document.getElementById('xpop'); if (!pop) return;
+    var seen = false; try { seen = sessionStorage.getItem('bc-xpop') === '1'; } catch (e) {}
+    if (seen || /\/(shop\/offers|basket|thank-you|voucher)(\.html)?$/.test(location.pathname)) return;
+    function shut() { pop.classList.remove('show'); setTimeout(function () { pop.hidden = true; }, 500); try { sessionStorage.setItem('bc-xpop', '1'); } catch (e) {} }
+    setTimeout(function () { pop.hidden = false; requestAnimationFrame(function () { pop.classList.add('show'); }); }, 6000);
+    pop.querySelector('.xpop-x').addEventListener('click', shut);
+    pop.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { try { sessionStorage.setItem('bc-xpop', '1'); } catch (e) {} }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) shut(); });
+  })();
   /* opening hours: mark today's row, by Irish time */
   (function () {
     var d; try { d = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(new Intl.DateTimeFormat('en-IE', { timeZone: 'Europe/Dublin', weekday: 'short' }).format(new Date())); } catch (e) { d = -1; }
