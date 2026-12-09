@@ -37,3 +37,10 @@ In `build.py`:
 - **"NOW LIVE" story video**: `assets/video/bf-live.mp4` (home page section `live_band`).
 
 The flyers, prices and wording will need checking before going live again: the 2026 flyers mention Christmas 2026.
+
+# Seasonal offers: how they switch
+
+- `OFFER_SEASON` in `build.py` picks what the offers page (`/shop/offers`) shows: `"blackfriday"`, `"christmas"` or `None` (no offers page).
+- Christmas 2026 offers are in `XMAS_OFFERS` (flyers in `assets/img/offers/xmas/`).
+- `VOUCHER_SPECIAL` is a dated voucher promotion (e.g. 10% off vouchers Fri 11 – Sat 12 Dec 2026). The top bar and the
+  "Christmas gift ideas" box switch to it automatically between its start and end times. The discount itself is set in VoucherConnect.

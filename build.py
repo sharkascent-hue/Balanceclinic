@@ -344,7 +344,7 @@ LD_CLINIC = ld_clinic()
 
 def head(title, desc, rel, extra=""):
     return f'''<!doctype html>
-<html lang="en-IE" class="no-js{" promo-on" if BLACK_FRIDAY else ""}">
+<html lang="en-IE" class="no-js{" promo-on" if (BLACK_FRIDAY or OFFER_SEASON == "christmas") else ""}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -385,7 +385,7 @@ def pt():
     return f'<div id="pt" aria-hidden="true"><svg class="plus" viewBox="0 0 64 64">{PLUS_PATH}</svg></div>\n'
 
 def header(rel, current):
-    nav = [("Treatments", "treatments/index.html", "treatments"), ("Laser", "laser/index.html", "laser"), ("Results", "results/index.html", "results"), ("About", "about/index.html", "about"), ("Price List", "price-list.html", "prices"), ("Vouchers", "shop/gift-vouchers.html", "vouchers"), ("Offers", "shop/offers.html", "offers") if OFFERS_ON else ("Shop", "shop/index.html", "shop"), ("Blog", "blog/index.html", "blog"), ("Contact", "contact.html", "contact")]
+    nav = [("Treatments", "treatments/index.html", "treatments"), ("Laser", "laser/index.html", "laser"), ("Results", "results/index.html", "results"), ("About", "about/index.html", "about"), ("Price List", "price-list.html", "prices"), ("Vouchers", "shop/gift-vouchers.html", "vouchers"), ("Offers", "shop/offers.html", "offers") if OFFER_SEASON else ("Shop", "shop/index.html", "shop"), ("Blog", "blog/index.html", "blog"), ("Contact", "contact.html", "contact")]
     links = "".join(f'<a href="{rel}{h}"{" aria-current=\"page\"" if k == current else ""}>{t}</a>' for t, h, k in nav)
     groups = "".join(f'<div><h4>{g[1]}</h4>' + "".join(f'<a href="{rel}{turl(t)}">{t["title"]}</a>' for t in T if t["group"] == g[0]) + "</div>" for g in GROUPS)
     return bf_bar(rel) + f'''<header class="site-head" id="head">
@@ -407,7 +407,7 @@ def header(rel, current):
       <a href="{rel}results/index.html">Results</a>
       <a href="{rel}about/index.html">About</a>
       <a href="{rel}shop/gift-vouchers.html">Gift Vouchers{"<i>Black Friday</i>" if BLACK_FRIDAY else ""}</a>
-{f'      <a href="{rel}shop/offers.html">Black Friday Offers<i>Up to 80% off</i></a>' + chr(10) if OFFERS_ON else ""}      <a href="{rel}shop/index.html">Shop</a>
+{f'      <a href="{rel}shop/offers.html">{OFFER_SETS[OFFER_SEASON]["menu"]}<i>{OFFER_SETS[OFFER_SEASON]["menu_tag"]}</i></a>' + chr(10) if OFFER_SEASON else ""}      <a href="{rel}shop/index.html">Shop</a>
       <a {BOOK}>Book Now</a>
       <a href="{rel}contact.html">Contact</a>
       <a href="{rel}blog/index.html">Blog</a>
@@ -580,7 +580,7 @@ def home():
 
 {live_band(rel) if BLACK_FRIDAY else ""}
 <div class="marquee" aria-hidden="true"><div class="track">{marquee}</div></div>
-{bf_band("")}
+{bf_band("")}{xmas_gifts("")}
 
 <section class="statement">
   <div class="inner">
@@ -631,7 +631,8 @@ def home():
   <div class="stars" aria-hidden="true">{"".join('<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.7 5.9 21l1.3-6.8-5-4.7 6.8-.8z"/></svg>' for _ in range(5))}</div>
   <h2>Rated by <b data-count>0</b> clients on Google</h2>
   <p class="sub">The highest-rated clinic of its kind in Meath, built review by review. Read what people say in their own words.</p>
-  <div class="ctas"><a class="btn btn-moss" href="{GOOGLE_REVIEWS}" target="_blank" rel="noopener">Read the reviews</a><a class="btn btn-ghost" {BOOK}>Book now</a></div>
+  {review_cards()}
+  <div class="ctas"><a class="btn btn-moss" href="{GOOGLE_REVIEWS}" target="_blank" rel="noopener">Read all the reviews</a><a class="btn btn-ghost" {BOOK}>Book now</a></div>
   <div class="pillars">
     <div class="pillar" data-reveal><div class="ic"><svg viewBox="0 0 48 48"><path d="M10 38C14 18 26 10 40 8c-2 14-10 26-30 30z"/><path d="M12 36c6-8 14-14 22-20"/></svg></div><h3>Relax</h3><p>Massage, warm towels and time that is only yours.</p></div>
     <div class="pillar" data-reveal><div class="ic"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="3.5"/><ellipse cx="24" cy="12" rx="4" ry="8"/><ellipse cx="24" cy="36" rx="4" ry="8"/><ellipse cx="12" cy="24" rx="8" ry="4"/><ellipse cx="36" cy="24" rx="8" ry="4"/></svg></div><h3>Rejuvenate</h3><p>Laser, peels and microneedling that work with your skin.</p></div>
@@ -707,7 +708,7 @@ def results():
                  ctas=f'<a class="btn btn-lime" {BOOK}>Book a consultation {ARROW}</a><a class="btn btn-ghost-light" href="{rel}treatments/index.html">All treatments</a>')
     body += f'''<section class="sec"><div class="sec-head"><div><p class="eyebrow">Before &amp; after</p><h2 data-split>Drag the scan to compare.</h2></div><p data-reveal>Results vary from person to person. Every plan starts with a consultation so we can tell you what to expect.</p></div><div class="ba-grid wide">{cards}</div></section>
 <section class="sec sage"><div class="sec-head"><div><p class="eyebrow">In motion</p><h2 data-split>From the treatment rooms.</h2></div><p data-reveal>Tap any clip to watch it full size with sound.</p></div><div class="reel-row">{reels}</div></section>
-<section class="reviews"><div class="num">0.0</div><div class="stars" aria-hidden="true">{"".join('<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.7 5.9 21l1.3-6.8-5-4.7 6.8-.8z"/></svg>' for _ in range(5))}</div><h2>Rated by <b data-count>0</b> clients on Google</h2><p class="sub">Read what people say in their own words.</p><div class="ctas"><a class="btn btn-moss" href="{GOOGLE_REVIEWS}" target="_blank" rel="noopener">Read the reviews</a></div></section>
+<section class="reviews"><div class="num">0.0</div><div class="stars" aria-hidden="true">{"".join('<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.7 5.9 21l1.3-6.8-5-4.7 6.8-.8z"/></svg>' for _ in range(5))}</div><h2>Rated by <b data-count>0</b> clients on Google</h2><p class="sub">Read what people say in their own words.</p>{review_cards()}<div class="ctas"><a class="btn btn-moss" href="{GOOGLE_REVIEWS}" target="_blank" rel="noopener">Read the reviews</a></div></section>
 {visit(rel)}'''
     return page(rel, "Before & After Results | Balance Clinic Navan", "Real before and after photos of skin, laser and body treatments at Balance Clinic Spa Beauty in Navan, Co. Meath.", "results", body)
 
@@ -761,18 +762,59 @@ def price_list():
 def shop():
     rel = "../"
     body = phero(rel, [("Home", "index.html")], "The <em>shop.</em>", "Gift vouchers, seasonal offers and the professional skincare we use in clinic.", word="Shop")
-    body += bf_band(rel, compact=True)
+    body += bf_band(rel, compact=True) + xmas_gifts(rel)
     body += f'''<section class="sec"><div class="shop-grid">
   <a class="voucher" href="{rel}shop/gift-vouchers.html" data-reveal><div><b>Gift vouchers</b><p>Any amount, any treatment. Posted or emailed the same day.</p></div><span class="link">Buy a voucher {ARROW}</span></a>
   <a class="voucher alt" href="{rel}shop/january-sale.html" data-reveal><div><b>January sale</b><p>Our biggest savings of the year on courses and packages.</p></div><span class="link">See the offers {ARROW}</span></a>
-  <a class="voucher blush" href="https://balanceclinic.ie/" target="_blank" rel="noopener" data-reveal><div><b>Skincare</b><p>Alumier MD, Dermalogica and Elemis, available from the clinic.</p></div><span class="link">Shop skincare {ARROW}</span></a>
+  <a class="voucher blush" href="https://eu.alumiermd.com?code=661300D1" target="_blank" rel="noopener" data-reveal><div><b>Skincare</b><p>Alumier MD, Dermalogica and Elemis, available from the clinic.</p></div><span class="link">Shop skincare {ARROW}</span></a>
 </div></section>{visit(rel)}'''
     return page(rel, "Shop & Gift Vouchers | Balance Clinic Navan", "Gift vouchers, offers and skincare from Balance Clinic Spa Beauty, Navan, Co. Meath.", "shop", body)
 
+# Google reviews shown on the site (text exactly as the clients wrote it, with spacing tidied).
+REVIEWS = [
+    ("Abdul Aziz", "Laser hair removal", "I had a wonderful experience at Balance Clinic for my first laser hair removal session! Pauline was lovely, welcoming, and very professional. Georgina carried out my treatment with great care and made me feel completely comfortable throughout. The service was excellent from start to finish. I would highly recommend Balance Clinic to anyone considering laser hair removal!"),
+    ("Nina Molloy", "Waxing & laser consultation", "I recently had an appointment with Saidhbhin. I have to say between the waxing appointment and the laser consultation she was exceptionally professional and had a lovely calming attitude. With that I booked in for laser hair removal with her and looking forward to my first session. I can highly recommend Balance Clinic Spa Beauty. Definite 5 star service."),
+    ("Jamie McGarry", "Massage", "Was in with Saidhbhin, amazing at what she does and such a lovely woman, had great chat while getting my massage, was my first time going and what an amazing experience, highly recommend, and I'll be back soon 😊😊"),
+    ("Patricia Gibney", "Beauty treatment", "Saidhbhin was my therapist and she strikes the perfect balance between being warm but also fully professional. I'll definitely be back. Thank you."),
+]
+def review_cards():
+    star = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.7 5.9 21l1.3-6.8-5-4.7 6.8-.8z"/></svg>'
+    cards = "".join(f'<figure class="rv" data-reveal><div class="rv-stars" aria-label="5 out of 5 stars">{star * 5}</div><blockquote>{html.escape(t)}</blockquote>'
+                    f'<figcaption><b>{html.escape(n)}</b><span>{html.escape(w)} · Google review</span></figcaption></figure>' for n, w, t in REVIEWS)
+    return f'<div class="rv-grid">{cards}</div>'
+
 def bf_bar(rel):
-    if not BLACK_FRIDAY: return ""
-    return (f'<a class="promo" id="promo" href="{rel}shop/offers.html">'
-            f'<b>Black Friday</b><span class="pm-long">Up to 80% off laser, plus skin, body and spa offers</span><span class="pm-short">Up to 80% off laser</span><u>Shop now</u></a>\n')
+    """The thin bar above the header: Black Friday, or Christmas (which switches to the voucher special during its dates)."""
+    if BLACK_FRIDAY:
+        return (f'<a class="promo" id="promo" href="{rel}shop/offers.html">'
+                f'<b>Black Friday</b><span class="pm-long">Up to 80% off laser, plus skin, body and spa offers</span><span class="pm-short">Up to 80% off laser</span><u>Shop now</u></a>\n')
+    if OFFER_SEASON == "christmas":
+        v = VOUCHER_SPECIAL
+        return (f'<a class="promo" id="promo" href="{rel}shop/offers.html" data-vs-href="{rel}shop/gift-vouchers.html" data-from="{v["start"]}" data-to="{v["end"]}">'
+                f'<b>Christmas</b><span class="pm-long">Christmas specials and gift ideas, from €85</span><span class="pm-short">Christmas specials</span><u>Shop now</u></a>\n'
+                f'<script>(function(){{var a=document.getElementById("promo"),n=Date.now();if(n>=Date.parse(a.dataset.from)&&n<Date.parse(a.dataset.to)){{a.href=a.dataset.vsHref;'
+                f'a.innerHTML="<b>{v["label"]}</b><span class=pm-long>{v["long"]}</span><span class=pm-short>{v["short"]}</span><u>Buy now</u>";}}}})()</script>\n')
+    return ""
+
+def voucher_special(rel, cls=""):
+    """A voucher-special notice that only shows between VOUCHER_SPECIAL's dates."""
+    v = VOUCHER_SPECIAL
+    return (f'<div class="vspecial{(" " + cls) if cls else ""}" data-from="{v["start"]}" data-to="{v["end"]}" hidden><b>{v["label"]}</b><span>{v["long"]}.</span><a {VSTORE}>Buy a voucher {ARROW}</a></div>'
+            f'<script>document.querySelectorAll(".vspecial").forEach(function(e){{var n=Date.now();if(n>=Date.parse(e.dataset.from)&&n<Date.parse(e.dataset.to))e.hidden=false;}})</script>')
+
+def xmas_gifts(rel):
+    """Small 'Christmas gift ideas' strip (home, shop, vouchers) while the Christmas offers are on."""
+    if OFFER_SEASON != "christmas": return ""
+    ideas = [("Gift voucher", "Any amount, any treatment. Emailed instantly.", "From €25", f'href="{VOUCHER_STORE}" target="_blank" rel="noopener"'),
+             ("The Christmas Skin Prep", "Custom facial with LED therapy.", "€85", f'href="{rel}shop/offers.html#offers"'),
+             ("Christmas Party Prep", "Spray tan, BIAB & shellac toes.", "€90", f'href="{rel}shop/offers.html#offers"'),
+             ("The Winter Warmer", "Hot stone massage & Venus face.", "€179", f'href="{rel}shop/offers.html#offers"')]
+    cards = "".join(f'<a class="xg" {h}><b>{t}</b><span>{d}</span><em>{p}</em></a>' for t, d, p, h in ideas)
+    return f'''<section class="xgifts" aria-labelledby="xg-h"><div class="inner">
+  <div class="xg-head"><p class="eyebrow">Christmas</p><h2 id="xg-h">Christmas gift <em>ideas.</em></h2>{voucher_special(rel)}</div>
+  <div class="xg-row">{cards}</div>
+  <a class="link" href="{rel}shop/offers.html">See all Christmas specials {ARROW}</a>
+</div></section>'''
 
 # "Black Friday offers NOW LIVE" story video on the home page. Removes itself at LIVE_UNTIL (Irish time; UTC in winter).
 LIVE_UNTIL = "2026-12-01T00:00:00Z"   # midnight at the end of Monday 30 November 2026
@@ -825,42 +867,45 @@ def bf_cards(rel):
   <div class="bf-more" data-reveal><a class="btn btn-moss" {VSTORE}>Buy gift vouchers {ARROW}</a><p class="gnote">Vouchers carry their full face value and are good for any treatment. You buy them on our secure voucher store, and they are emailed to you straight away.</p></div>
 </section>'''
 
+def eur_amt(x):
+    return f"€{x:,.2f}" if x != int(x) else f"€{int(x):,}"
+
 def offer_buttons(oid, title, opts):
     """Add-to-basket buttons for one offer: one per option (Venus has two)."""
     out = ""
     for label, price, was in opts:
         iid = f"offer-{oid}" + (f"-{item_id(label)}" if len(opts) > 1 else "")
-        name = (title.split(":")[0] + ": " + label.lower().replace("face", "face", 1)) if len(opts) > 1 else title
-        out += (f'<div class="of-buy"><div class="of-price">{"<small>" + html.escape(label) + "</small>" if len(opts) > 1 else ""}<b>€{price:,}</b>{f"<s>€{was:,}</s>" if was else ""}</div>'
-                f'<button class="bf-add" type="button" data-item="{iid}" data-name="{html.escape(name)}" data-group="" data-section="Black Friday offers" data-detail="{html.escape(label)}" data-price="{price}" aria-pressed="false" aria-label="Add {html.escape(name)} to basket">'
+        name = f"{title} ({label.lower()})" if len(opts) > 1 else title
+        out += (f'<div class="of-buy"><div class="of-price">{"<small>" + html.escape(label) + "</small>" if len(opts) > 1 else ""}<b>{eur_amt(price)}</b>{f"<s>{eur_amt(was)}</s>" if was else ""}</div>'
+                f'<button class="bf-add" type="button" data-item="{iid}" data-name="{html.escape(name)}" data-group="" data-section="{OFFER_SETS[OFFER_SEASON]['section']}" data-detail="{html.escape(label)}" data-price="{price}" aria-pressed="false" aria-label="Add {html.escape(name)} to basket">'
                 f'<span class="a">Add to basket</span><span class="d">In basket</span></button></div>')
     return out
 
 def offers_page():
     rel = "../"
+    S = OFFER_SETS[OFFER_SEASON]
     call = OFFER_CALL.replace("{TEL}", TEL)
     cards = ""
-    for oid, img, title, opts, note in OFFERS:
+    for oid, img, title, opts, note in S["items"]:
         note = note.replace("{TEL}", TEL)
         if note.endswith("CALL"): note = (note[:-4].strip() + " " + call).strip()
+        if note.endswith("BOOK"): note = note[:-4].strip() + f' <a class="of-shop" {BOOK}>Book online {ARROW}</a>'
         cards += (f'<article class="of-card" data-reveal><img src="{rel}assets/img/offers/{img}.jpg" alt="{html.escape(title)}" loading="lazy" width="800" height="1000">'
                   f'<div class="of-body"><h3>{html.escape(title)}</h3>{offer_buttons(oid, title, opts) if opts else ""}{f"<p class=of-note>{note}</p>" if note else ""}</div></article>')
-    body = phero(rel, [("Home", "index.html"), ("Shop", "shop/index.html")], "Black Friday <em>offers.</em>", "80% off medical-grade laser hair removal in Navan, and our best Black Friday prices of the year on skin, body and spa treatments. Buy online now and we will call you to book.", word="Offers",
+    body = phero(rel, [("Home", "index.html"), ("Shop", "shop/index.html")], S["h1"], S["lead"], word=S["word"],
                  ctas=f'<a class="btn btn-lime" href="#offers">See the offers {ARROW}</a><a class="btn btn-ghost-light" href="{rel}shop/gift-vouchers.html">Gift vouchers</a>')
     body += f'''<section class="sec" id="offers">
-  <div class="sec-head"><div><p class="eyebrow">Black Friday</p><h2 data-split>Our best offers <em>of the year.</em></h2></div><p data-reveal>Add an offer to your basket and pay securely online. We will call you within one working day to book your first appointment.</p></div>
+  <div class="sec-head"><div><p class="eyebrow">{S["eyebrow"]}</p><h2 data-split>{S["h2"]}</h2></div><p data-reveal>Add an offer to your basket and pay securely online. We will call you within one working day to book your first appointment. Buying for someone else? Tell us who it is for at checkout.</p></div>
   <div class="of-grid">{cards}</div>
   <div class="of-terms" data-reveal><button class="btn btn-moss" type="button" data-basket-open>View basket {ARROW}</button>
     <p><b>Terms.</b> Offers are for a limited time and paid in full online. Courses are valid for 12 months from purchase. Every treatment starts with a consultation, and laser starts with a patch test. Offers cannot be combined with other discounts. Questions? Call {TEL}.</p></div>
 </section>{visit(rel)}'''
     import json
-    ld = {"@context": "https://schema.org", "@type": "OfferCatalog", "name": "Black Friday offers Navan: 80% off medical-grade laser hair removal",
-          "url": SITE + "/shop/offers", "seller": {"@id": SITE + "/#clinic"},
+    ld = {"@context": "https://schema.org", "@type": "OfferCatalog", "name": S["catalog"], "url": SITE + "/shop/offers", "seller": {"@id": SITE + "/#clinic"},
           "itemListElement": [{"@type": "Offer", "name": t, "price": f"{p_:.2f}", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": SITE + "/shop/offers",
-                               "areaServed": "Navan, Co. Meath"} for _, _, t, opts, _ in OFFERS for _l, p_, _w in opts]}
+                               "areaServed": "Navan, Co. Meath"} for _, _, t, opts, _ in S["items"] for _l, p_, _w in opts]}
     body += '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False, separators=(",", ":")) + '</script>'
-    return page(rel, "Black Friday Offers Navan | 80% Off Medical-Grade Laser Hair Removal | Balance Clinic",
-                "Black Friday offers in Navan: 80% off medical-grade laser hair removal, full face course €399. Plus 50% off Lumenis IPL, Venus Legacy and CACI. Buy online at Balance Clinic, Trimgate St.", "offers", body)
+    return page(rel, S["seo_title"], S["seo_desc"], "offers", body)
 
 def gift_vouchers():
     rel = "../"
@@ -868,7 +913,7 @@ def gift_vouchers():
     lead = (f"Black Friday: up to {bf_off()}% off gift vouchers. " if BLACK_FRIDAY else "") + "The present that is never the wrong size. Choose an amount or a specific treatment and we will do the rest."
     body = phero(rel, [("Home", "index.html"), ("Shop", "shop/index.html")], "Gift <em>vouchers.</em>", lead, word="Gift",
                  ctas=f'<a class="btn btn-lime" href="#black-friday">See Black Friday offers {ARROW}</a>' if BLACK_FRIDAY else "")
-    body += bf_cards(rel)
+    body += bf_cards(rel) + xmas_gifts(rel)
     body += f'''<section class="sec"><div class="split">
   <div><p class="eyebrow">How it works</p><h2 data-split>Give someone an hour that is only theirs.</h2><p class="lead" data-reveal>Vouchers can be for any value or any treatment on the menu, from a massage to a course of laser. Buy online and the voucher is emailed to you straight away, ready to print or forward. Prefer a gift wallet? Call or drop in.</p>
     <div class="steps" data-reveal><div><div><b>Choose</b>An amount below, or a treatment from the price list.</div></div><div><div><b>Order</b>Pay securely on our voucher store, call {TEL} or drop into the clinic.</div></div><div><div><b>Deliver</b>Emailed to you instantly, or collected from the clinic, ready to give.</div></div></div>
@@ -1162,7 +1207,7 @@ BLACK_FRIDAY = False   # Black Friday 2026 ended. Set True (and OFFERS_ON) next 
 # Black Friday treatment offers (Pauline's flyers). Shown on shop/offers.html and bought through the basket.
 # Each offer: (id, flyer image, title, [ (button label, price in euro, was price or 0) ... ], note)
 # Laser courses are 10 sessions: 10 x the per-session price, in whole euros.
-OFFERS_ON = False   # stored for next year: see BLACK-FRIDAY.md
+OFFERS_ON = False   # (unused: the offers page follows OFFER_SEASON below)
 OFFER_CALL = "All areas treated. Call the clinic on " + "{TEL}" + " for combinations and packages tailor-made for you."
 OFFERS = [
     ("laser-full-face-10", "laser-face", "Laser hair removal: full face, 10 sessions", [("10 sessions", 399, 0)], "€39.99 per session for 10 sessions."),
@@ -1174,7 +1219,7 @@ OFFERS = [
     ("caci-booster-8", "caci-booster-8", "8 CACI booster facials", [("8 facials", 699, 0)], "Add 2 Venus face treatments or 2 Alumier peels at 30% off. CALL"),
     ("anti-ageing-programme", "anti-ageing-programme", "Total anti-ageing programme: 10 CACI booster facials & 8 Venus Legacy neck & jowls", [("", 1250, 2050)], ""),
     ("caci-alumier-christmas", "caci-alumier", "Christmas prep: CACI facial + Alumier peel", [("", 185, 0)], ""),
-    ("venus-face-neck-8", "venus-face-neck-8", "Venus Legacy: face × 8, or neck & jowls × 8", [("Face × 8", 499, 0), ("Neck & jowls × 8", 420, 0)], "CALL"),
+    ("venus-face-neck-8", "venus-face-neck-8", "Venus Legacy", [("Face × 8", 499, 0), ("Neck & jowls × 8", 420, 0)], "CALL"),
     ("venus-thighs-6", "venus-thighs-6", "Venus Legacy: thighs × 6", [("6 sessions", 480, 1320)], "CALL"),
     ("dermapen-blue-light-ems", "dermapen", "Dermapen microneedling with blue light & EMS", [("", 499, 960)], ""),
     ("idenel-glassifier", "idenel-glassifier", "The Glassifier: Idenel liquid microneedling", [("", 149, 239)], ""),
@@ -1184,6 +1229,40 @@ OFFERS = [
     ("back-neck-indian-head", "back-neck-indian-head", "Back, neck & shoulder massage + Indian head massage", [("", 59, 0)], ""),
     ("alumier-products", "alumier-products", "15% off Alumier products", [], 'Shop Alumier MD online through our clinic portal and get 15% off. <a class="of-shop" href="https://eu.alumiermd.com?code=661300D1" target="_blank" rel="noopener">Shop Alumier with 15% off →</a>'),
 ]
+
+# Christmas 2026 offers (Pauline's December flyers). Same format as OFFERS; images in assets/img/offers/xmas/.
+XMAS_OFFERS = [
+    ("xmas-laser-full-leg-bikini-underarm", "xmas/laser-flash", "Laser hair removal flash sale: full leg, bikini & underarm", [("6 sessions", 450, 550), ("10 sessions", 599, 799.50)], ""),
+    ("xmas-christmas-lift", "xmas/christmas-lift", "The Christmas Lift: CACI non-surgical facelift & Venus Legacy neck & jowls", [("", 169, 208)], ""),
+    ("xmas-glow-up", "xmas/christmas-glow-up", "The Christmas Glow Up: microneedling & nano needling", [("", 195, 260)], ""),
+    ("xmas-skin-prep", "xmas/skin-prep", "The Christmas Skin Prep: Balance custom facial with LED therapy", [("", 85, 100)], ""),
+    ("xmas-party-prep", "xmas/party-prep", "Christmas Party Prep: spray tan, BIAB with French tip or polish & shellac toes", [("", 90, 110)], ""),
+    ("xmas-winter-warmer", "xmas/winter-warmer", "The Winter Warmer: hot stone full body massage & Venus face", [("", 179, 205)], ""),
+    ("xmas-fresh-face", "xmas/fresh-face", "The Fresh Face Package: Alumier peel & Indian head massage", [("", 145, 190)], ""),
+    ("xmas-snatched", "xmas/snatched", "Snatched for Christmas: Venus Legacy stomach & arms, 6 pack", [("", 150, 222)], "CALL"),
+    ("xmas-venus-neck-jowls", "xmas/venus-neck-jowls", "Venus Legacy skin tightening: neck & jowls pack, 30% off", [("", 529, 0)], "CALL"),
+    ("xmas-ipl-decollete", "xmas/ipl-decollete", "Stellar M22 IPL: décolleté pack of 5, get the neck free", [("", 699, 0)], ""),
+    ("xmas-lycon-advanced", "xmas/lycon-advanced-10", "10% off Lycon advanced waxing: Hollywood, Brazilian & Californian", [], "10% off when you book a Hollywood, Brazilian or Californian with Lycon advanced wax. BOOK"),
+]
+
+# Which set the offers page shows: None (no offers page), "blackfriday" or "christmas".
+OFFER_SEASON = "christmas"
+OFFER_SETS = {
+    "blackfriday": dict(items=OFFERS, section="Black Friday offers", menu="Black Friday Offers", menu_tag="Up to 80% off", word="Offers",
+        h1="Black Friday <em>offers.</em>", lead="80% off medical-grade laser hair removal in Navan, and our best Black Friday prices of the year on skin, body and spa treatments. Buy online now and we will call you to book.",
+        eyebrow="Black Friday", h2="Our best offers <em>of the year.</em>", catalog="Black Friday offers Navan: 80% off medical-grade laser hair removal",
+        seo_title="Black Friday Offers Navan | 80% Off Medical-Grade Laser Hair Removal | Balance Clinic",
+        seo_desc="Black Friday offers in Navan: 80% off medical-grade laser hair removal, full face course €399. Plus 50% off Lumenis IPL, Venus Legacy and CACI. Buy online at Balance Clinic, Trimgate St."),
+    "christmas": dict(items=XMAS_OFFERS, section="Christmas offers", menu="Christmas Offers", menu_tag="Gift ideas", word="Christmas",
+        h1="Christmas <em>offers.</em>", lead="Laser hair removal flash sale, CACI and Venus Legacy lifts, glow-up facials and party prep. Treat yourself, or treat someone you love. Buy online now and we will call you to book.",
+        eyebrow="Christmas at Balance", h2="Our Christmas <em>specials.</em>", catalog="Christmas offers Navan: laser hair removal flash sale, CACI, Venus Legacy and facials",
+        seo_title="Christmas Offers Navan | Laser Hair Removal Flash Sale, CACI & Facials | Balance Clinic",
+        seo_desc="Christmas offers at Balance Clinic Navan: laser hair removal full leg, bikini & underarm 6 sessions €450, CACI & Venus Christmas Lift €169, custom facial with LED €85. Gift vouchers too."),
+}
+
+# A time-limited voucher special: shown in the top bar and on the vouchers pages only between these times (UTC; Ireland is UTC in winter).
+# The discount itself is set up in VoucherConnect; this only tells people about it.
+VOUCHER_SPECIAL = dict(start="2026-12-11T00:00:00Z", end="2026-12-13T00:00:00Z", short="10% off gift vouchers", long="10% off all gift vouchers, this Friday & Saturday only", label="This weekend only")
 
 VOUCHER_STORE = "https://balanceclinic.voucherconnect.com"   # VoucherConnect sells the vouchers and emails them to the buyer
 VSTORE = f'href="{VOUCHER_STORE}" target="_blank" rel="noopener"'
@@ -1433,10 +1512,10 @@ def catalog():
                     sess = f'{k} session{"s" if k > 1 else ""}'
                     who = label.replace("For ", "").lower()
                     add(item_id("laser", group, n, sess), f"Laser: {n} ({who}, {sess})", round(p * 100), f"Laser hair removal · {a['name']}")
-    if OFFERS_ON:   # Black Friday treatment offers
-        for oid, img, title, opts, note in OFFERS:
+    if OFFER_SEASON:   # the season's treatment offers
+        for oid, img, title, opts, note in OFFER_SETS[OFFER_SEASON]["items"]:
             for label, price, was in opts:
-                add(f"offer-{oid}" + (f"-{item_id(label)}" if len(opts) > 1 else ""), (title.split(":")[0] + ": " + label.lower()) if len(opts) > 1 else title, price * 100, "Black Friday offer" + (f" · was €{was:,}" if was else ""))
+                add(f"offer-{oid}" + (f"-{item_id(label)}" if len(opts) > 1 else ""), f"{title} ({label.lower()})" if len(opts) > 1 else title, round(price * 100), OFFER_SETS[OFFER_SEASON]["section"][:-1] + (f" · was {eur_amt(was)}" if was else ""))
     for v in ():   # gift vouchers are sold on VoucherConnect (VOUCHER_STORE), not through the basket
         add(f"gift-voucher-{v}", f"Gift voucher €{v}", v * 100, "Balance Clinic gift voucher", send=True, value=v)
     if False:   # Black Friday vouchers are sold on VoucherConnect too
@@ -1503,7 +1582,7 @@ if __name__ == "__main__":
     write("terms.html", terms()); write("privacy.html", privacy())
     write("api/_catalog.json", catalog())
     for sid, title, groups in PRICES: write(f"prices/{PINFO[sid]['slug']}.html", price_cat_page(sid, title, groups))
-    write("shop/index.html", shop()); (write("shop/offers.html", offers_page()) if OFFERS_ON else None); write("shop/gift-vouchers.html", gift_vouchers()); write("shop/january-sale.html", january_sale())
+    write("shop/index.html", shop()); (write("shop/offers.html", offers_page()) if OFFER_SEASON else None); write("shop/gift-vouchers.html", gift_vouchers()); write("shop/january-sale.html", january_sale())
     write("book/index.html", book()); write("book/online-consultation.html", consultation())
     write("contact.html", contact())
     write("blog/index.html", blog_index())
